@@ -42,8 +42,11 @@ img{max-width:100%}
 .nav-tautan.aktif{color:var(--krem);background:var(--hijau)}
 .btn-nav{margin-left:8px}
 .btn-menu{display:none;background:none;border:1px solid var(--krem-garis);border-radius:var(--r-kecil);width:40px;height:40px;cursor:pointer;color:var(--hijau)}
-.menu-ponsel{display:flex;flex-direction:column;padding:8px 24px 16px;border-top:1px solid var(--krem-garis);background:var(--krem)}
-.menu-ponsel .nav-tautan{padding:10px 14px;border-bottom:1px solid var(--krem-garis)}
+.menu-ponsel[hidden]{display:none!important}
+@media (min-width:640px){.menu-ponsel{display:none!important}}
+.menu-ponsel{display:flex;flex-direction:column;gap:2px;margin:10px 16px 14px;padding:8px;border:1px solid var(--krem-garis);border-radius:16px;background:#FFFDF4;box-shadow:0 12px 32px rgba(10,58,42,.16)}
+.menu-ponsel .nav-tautan{padding:11px 14px;border-radius:12px;font-size:15px}
+.menu-ponsel .nav-tautan.aktif{color:var(--krem);background:var(--hijau)}
 
 /* ---------- Tombol & lencana ---------- */
 .btn{display:inline-flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;
