@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ridho Project — Website Portofolio</title>
 <meta name="description" content="Portofolio Ridho — Full-Stack Web Developer. Project, keahlian, pengalaman, dan kontak.">
-<meta name="theme-color" content="#0F172A">
+<meta name="theme-color" content="#0A3A2A">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' fill='%2310B981' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A3A2A'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' fill='%23F5B301' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <!-- Font: satu-satunya sumber luar yang diizinkan (Google Fonts). Tanpa CDN JS/CSS lain. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -54,7 +54,7 @@
       <a class="nav-tautan" href="#/pengalaman">Pengalaman</a>
       <a class="nav-tautan" href="#/kontak">Kontak</a>
     </nav>
-    <a class="btn btn-utama btn-nav" href="#/kontak">Hire Me</a>
+    <a class="btn btn-kuning btn-nav" href="#/kontak">Hire Me</a>
     <button id="btn-menu" class="btn-menu" type="button" aria-label="Buka menu">
       <svg class="ikon" width="24" height="24" aria-hidden="true"><use href="#i-menu"></use></svg>
     </button>
@@ -72,9 +72,37 @@
 <main id="isi" aria-live="polite"></main>
 
 <footer class="kaki">
-  <div class="wadah kaki-dalam">
-    <span class="merek merek-kaki">Ridho Project<span class="merek-titik">.</span></span>
-    <p class="kaki-teks">© <span id="tahun">2026</span> Ridho Project — Dibangun dengan Google Apps Script &amp; GitHub Pages.</p>
+  <div class="wadah kaki-grid">
+    <div>
+      <span class="merek">Ridho Project<span class="merek-titik">.</span></span>
+      <p class="kaki-desk">Portofolio Full-Stack Web Developer — membangun aplikasi web yang cepat, aman, dan mudah dipakai dengan Google Apps Script &amp; frontend statis modern.</p>
+    </div>
+    <nav aria-label="Tautan cepat">
+      <h3 class="kaki-judul">Quick Links</h3>
+      <a class="kaki-tautan" href="#/tentang">Tentang Saya</a>
+      <a class="kaki-tautan" href="#/projects">My Projects</a>
+      <a class="kaki-tautan" href="#/skills">Skills</a>
+      <a class="kaki-tautan" href="#/pengalaman">Pengalaman</a>
+      <a class="kaki-tautan" href="#/kontak">Kontak</a>
+    </nav>
+    <nav aria-label="Kategori project">
+      <h3 class="kaki-judul">Layanan</h3>
+      <a class="kaki-tautan" href="#/projects">Aplikasi Web (Web App)</a>
+      <a class="kaki-tautan" href="#/projects">Website &amp; Landing Page</a>
+      <a class="kaki-tautan" href="#/projects">Otomasi Google Sheets</a>
+      <a class="kaki-tautan" href="#/projects">REST API Google Apps Script</a>
+    </nav>
+    <div>
+      <h3 class="kaki-judul">Let&rsquo;s Work Together</h3>
+      <p class="kaki-teks">Punya project atau kebutuhan aplikasi web? Ceritakan kebutuhanmu, mari wujudkan bersama.</p>
+      <a class="btn btn-kuning" href="#/kontak">Hire Me</a>
+    </div>
+  </div>
+  <div class="kaki-bawah">
+    <div class="wadah kaki-bawah-dalam">
+      <p>© <span id="tahun">2026</span> Ridho Project. All Rights Reserved.</p>
+      <p><span class="script-kecil">dibuat dengan</span> <span class="hati" aria-hidden="true">♥</span> <span class="script-kecil">di Palembang</span></p>
+    </div>
   </div>
 </footer>
 

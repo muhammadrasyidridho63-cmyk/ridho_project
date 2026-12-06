@@ -55,7 +55,17 @@ var halamanAktif = '';
 function ikon(nama, ukuran) {
   return '<svg class="ikon" width="' + (ukuran || 20) + '" height="' + (ukuran || 20) + '" aria-hidden="true"><use href="#i-' + nama + '"></use></svg>';
 }
-function labelMono(teks) { return '<p class="label-mono">// ' + esc(teks) + '</p>'; }
+function labelMono(teks) { return '<p class="label-mono">— ' + esc(teks) + ' —</p>'; }
+/* Inisial tile skill: huruf awal tiap kata (maks 3), mis. "Google Apps Script" -> "GAS". */
+function inisialSkill(nama) {
+  var kata = String(nama || '').split(/[\s&]+/).filter(Boolean);
+  return kata.slice(0, 3).map(function (k) { return k.charAt(0).toUpperCase(); }).join('') || '?';
+}
+/* Inisial nama untuk lingkaran hero bila foto kosong. */
+function inisialNama(nama) {
+  var kata = String(nama || 'R').split(/\s+/).filter(Boolean);
+  return kata.slice(0, 2).map(function (k) { return k.charAt(0).toUpperCase(); }).join('') || 'R';
+}
 
 /* ================= Render per section ================= */
 function renderBeranda(d) {
@@ -68,36 +78,60 @@ function renderBeranda(d) {
   var cv = p.File_CV
     ? '<a class="btn btn-garis-terang" href="' + esc(p.File_CV) + '" target="_blank" rel="noopener">' + ikon('download', 18) + ' Unduh CV</a>'
     : '<button class="btn btn-garis-terang" type="button" disabled title="CV belum tersedia"> ' + ikon('download', 18) + ' Unduh CV</button>';
-  var kode = [
-    '<span class="k-kunci">const</span> <span class="k-var">developer</span> = {',
-    '  nama: <span class="k-teks">\'' + esc(p.Nama || 'Ridho') + '\'</span>,',
-    '  peran: <span class="k-teks">\'' + esc(p.Jabatan || 'Web Developer') + '\'</span>,',
-    '  fokus: [<span class="k-teks">\'GAS\'</span>, <span class="k-teks">\'Sheets\'</span>, <span class="k-teks">\'Frontend\'</span>],',
-    '  tersedia: <span class="k-bool">true</span>',
-    '};'
-  ].join('\n');
+  /* Judul raksasa: kata terakhir jabatan disorot kuning, sisanya hijau tua. */
+  var kataJabatan = String(p.Jabatan || 'Full-Stack Web Developer').split(/\s+/).filter(Boolean);
+  var judulHero = kataJabatan.length > 1
+    ? esc(kataJabatan.slice(0, -1).join(' ')) + ' <span class="sorot">' + esc(kataJabatan[kataJabatan.length - 1]) + '</span>'
+    : '<span class="sorot">' + esc(kataJabatan[0] || 'Developer') + '</span>';
+  /* Area foto: lingkaran kuning besar; foto kosong -> inisial nama. */
+  var foto = urlDriveTampil(p.Foto);
+  var isiLingkaran = foto
+    ? '<img src="' + esc(foto) + '" alt="Foto ' + esc(p.Nama || 'Ridho') + '">'
+    : '<span class="hero-inisial" aria-hidden="true">' + esc(inisialNama(p.Nama)) + '</span>';
+  /* Band hijau: kolom Contact dari profil. */
+  var bandKontak = '';
+  if (p.Email) bandKontak += barisBand('mail', p.Email, 'mailto:' + p.Email);
+  if (p.No_WA) bandKontak += barisBand('phone', p.No_WA, 'https://wa.me/' + String(p.No_WA).replace(/\D/g, '').replace(/^0/, '62'));
+  if (p.Alamat) bandKontak += barisBand('map-pin', p.Alamat, '');
+  if (!bandKontak) bandKontak = barisBand('user', p.Nama || 'Ridho', '');
+  /* Band hijau: kolom Skills, maks 6 tile pertama. */
+  var tiles = (d.skills || []).slice(0, 6).map(function (s) {
+    return '<div class="tile"><span class="tile-inisial">' + esc(inisialSkill(s.Nama_Skill)) + '</span>' +
+      '<span class="tile-nama">' + esc(s.Nama_Skill) + '</span></div>';
+  }).join('');
   return '<section class="hero">' +
+    '<span class="daun daun-1" aria-hidden="true"></span><span class="daun daun-2" aria-hidden="true"></span>' +
     '<div class="wadah hero-dalam">' +
       '<div class="hero-teks">' +
-        '<p class="label-mono terang">// halo, saya</p>' +
-        '<h1 class="hero-judul">' + esc(p.Nama || 'Ridho') + '</h1>' +
-        '<p class="hero-peran">' + esc(p.Jabatan || 'Full-Stack Web Developer') + '</p>' +
-        '<p class="hero-tagline">' + esc(p.Tagline || '') + '</p>' +
+        '<p class="hero-merek-script">Ridho Project</p>' +
+        '<h1 class="hero-judul">' + judulHero + '</h1>' +
+        '<p class="hero-script">' + esc(p.Tagline || '') + '</p>' +
+        '<p class="hero-paragraf">' + esc(p.Deskripsi || '') + '</p>' +
         '<div class="hero-aksi">' +
-          '<a class="btn btn-utama" href="#/projects">Lihat Project ' + ikon('arrow-right', 18) + '</a>' + cv +
+          '<a class="btn btn-utama" href="#/tentang">Tentang Saya</a>' +
+          '<a class="btn btn-kuning" href="#/projects">Lihat Project ' + ikon('arrow-right', 18) + '</a>' + cv +
         '</div>' +
         (tautanSosial ? '<div class="hero-sosial">' + tautanSosial + '</div>' : '') +
       '</div>' +
-      '<div class="jendela-kode" role="img" aria-label="Cuplikan kode profil">' +
-        '<div class="jendela-kepala"><span class="titik t-merah"></span><span class="titik t-kuning"></span><span class="titik t-hijau"></span><span class="jendela-judul">profil.js</span></div>' +
-        '<pre class="jendela-isi">' + kode + '</pre>' +
-      '</div>' +
+      '<div class="hero-foto"><div class="hero-lingkaran">' + isiLingkaran + '</div></div>' +
     '</div>' +
+    '<div class="wadah"><div class="band">' +
+      '<div class="band-kolom"><h3 class="band-judul">Contact</h3>' + bandKontak + '</div>' +
+      '<div class="band-kolom"><h3 class="band-judul">Skills</h3>' +
+      (tiles ? '<div class="tile-baris">' + tiles + '</div>' : '<p class="band-info">Skills sedang diperbarui.</p>') +
+      '</div>' +
+    '</div></div>' +
   '</section>' +
-  '<section class="wadah seksi"><h2 class="judul-seksi">Project Pilihan</h2>' +
+  '<section class="wadah seksi">' +
+    '<div class="kepala-projects"><span class="ikon-koper">' + ikon('briefcase', 26) + '</span>' +
+    '<h2 class="judul-besar">My Projects</h2><span class="garis-putus" aria-hidden="true"></span>' +
+    '<a class="btn btn-utama" href="#/projects">Lihat Semua ' + ikon('arrow-right', 18) + '</a></div>' +
     '<div class="grid-project">' + (d.projects || []).slice(0, 3).map(kartuProject).join('') + '</div>' +
-    '<p class="tengah"><a class="btn btn-kedua" href="#/projects">Semua Project ' + ikon('arrow-right', 18) + '</a></p>' +
   '</section>';
+}
+function barisBand(ic, nilai, href) {
+  var isi = href ? '<a href="' + esc(href) + '" target="' + (href.indexOf('http') === 0 ? '_blank" rel="noopener' : '_self') + '">' + esc(nilai) + '</a>' : esc(nilai);
+  return '<div class="band-info"><span class="band-ikon">' + ikon(ic, 18) + '</span><span>' + isi + '</span></div>';
 }
 
 function kartuProject(p) {
@@ -110,12 +144,17 @@ function kartuProject(p) {
   var aksi = '';
   if (p.Link_Demo) aksi += '<a class="tautan-utama" href="' + esc(p.Link_Demo) + '" target="_blank" rel="noopener">Live Demo ' + ikon('external', 16) + '</a>';
   if (p.Link_Repo) aksi += '<a class="tautan-hantu" href="' + esc(p.Link_Repo) + '" target="_blank" rel="noopener">' + ikon('github', 16) + ' Repository</a>';
+  /* Tombol panah lingkaran kuning di kanan bawah kartu. */
+  var tautanKartu = p.Link_Demo || p.Link_Repo || '';
+  var panah = tautanKartu
+    ? '<a class="panah" href="' + esc(tautanKartu) + '" target="_blank" rel="noopener" aria-label="Buka ' + esc(p.Judul) + '">' + ikon('arrow-right', 20) + '</a>'
+    : '<span class="panah panah-nonaktif" aria-hidden="true">' + ikon('arrow-right', 20) + '</span>';
   return '<article class="kartu kartu-project">' +
     '<div class="kartu-visual">' + visual + '<span class="lencana lencana-kategori">' + esc(p.Kategori) + '</span></div>' +
     '<div class="kartu-isi"><h3>' + esc(p.Judul) + '</h3><p class="kartu-desk">' + esc(p.Deskripsi) + '</p>' +
     (tags ? '<div class="tag-baris">' + tags + '</div>' : '') +
     (aksi ? '<div class="kartu-aksi">' + aksi + '</div>' : '') +
-    '</div></article>';
+    '</div>' + panah + '</article>';
 }
 
 function renderTentang(d) {
@@ -146,8 +185,10 @@ function renderProjects(d) {
   var pills = kategori.map(function (k) {
     return '<button type="button" class="pill' + (st.filter === k ? ' aktif' : '') + '" data-filter="' + esc(k) + '">' + esc(k) + '</button>';
   }).join('');
-  return '<section class="wadah seksi latar-surface">' + labelMono('projects') +
-    '<h2 class="judul-seksi">Project &amp; Karya</h2>' +
+  return '<section class="wadah seksi latar-surface">' +
+    '<div class="kepala-projects"><span class="ikon-koper">' + ikon('briefcase', 26) + '</span>' +
+    '<h2 class="judul-besar">My Projects</h2><span class="garis-putus" aria-hidden="true"></span>' +
+    '<button type="button" class="btn btn-utama" id="lihat-semua">Lihat Semua ' + ikon('arrow-right', 18) + '</button></div>' +
     '<div class="bilah-filter"><div class="pill-baris" role="group" aria-label="Filter kategori">' + pills + '</div>' +
     '<label class="kotak-cari">' + ikon('search', 18) + '<input id="cari-project" type="search" placeholder="Cari project atau teknologi…" value="' + esc(st.cari) + '" autocomplete="off"></label></div>' +
     '<div id="grid-project">' + gridProjects(d) + '</div></section>';
@@ -277,6 +318,10 @@ var Router = window.Router = {
 /* ================= Ikatan peristiwa per halaman ================= */
 function ikatHalaman(rute) {
   if (rute !== 'projects') return;
+  var lihatSemua = document.getElementById('lihat-semua');
+  if (lihatSemua) lihatSemua.addEventListener('click', function () {
+    HST.projects.filter = 'Semua'; HST.projects.cari = ''; tampil();
+  });
   var grid = document.getElementById('grid-project');
   document.querySelectorAll('[data-filter]').forEach(function (b) {
     b.addEventListener('click', function () {
