@@ -7,6 +7,10 @@
 
 .adm-badan{min-height:100vh}
 
+/* Atribut hidden HARUS selalu menang atas display apa pun (flex/block/grid)
+   pada halaman admin — tanpa ini layar login ikut tampil di atas dashboard. */
+.adm-badan [hidden]{display:none!important}
+
 /* ---------- Peringatan mode demo ---------- */
 .adm-demo{background:#7A4A00;color:#FFF7DB;padding:10px 18px;font-size:14px;text-align:center;line-height:1.55}
 .adm-demo code{background:rgba(255,255,255,.16);color:#FFE9A8}
@@ -23,29 +27,45 @@
 .adm-petunjuk{color:var(--muted);font-size:13.5px;margin:14px 0 0;line-height:1.6}
 .adm-petunjuk code{font-size:12.5px}
 
-/* ---------- Kepala dashboard ---------- */
-.adm-kepala{background:rgba(250,243,224,.96);border-bottom:1px solid var(--krem-garis);
-  position:sticky;top:0;z-index:40;backdrop-filter:blur(8px)}
-.adm-kepala-dalam{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}
-.adm-judul-dash{font-size:24px;font-weight:800}
-.adm-kepala-aksi{display:flex;gap:10px;flex:none}
-.btn-bahaya-lembut{background:#FDECEA;border:1px solid #F0B8B2;color:var(--bahaya)}
-.btn-bahaya-lembut:hover{background:#FADBD7}
+/* ---------- Tata letak dashboard: sidebar kiri + konten ---------- */
+.adm-layout{display:flex;align-items:stretch;min-height:100vh}
+.adm-sidebar{width:264px;flex:none;background:var(--hijau);color:var(--krem);
+  display:flex;flex-direction:column;gap:26px;padding:28px 20px 22px;
+  position:sticky;top:0;height:100vh}
+.adm-merek-samping{color:var(--krem);font-size:34px}
+.adm-judul-samping{font-size:19px;font-weight:800;color:var(--krem);margin-top:6px}
+.adm-sidebar-kaki{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.btn-samping{justify-content:center;background:transparent;border:1.5px solid rgba(250,243,224,.45);
+  color:var(--krem);width:100%}
+.btn-samping:hover{border-color:var(--kuning);color:var(--kuning)}
+.btn-samping-keluar{background:#FDECEA;border-color:#F0B8B2;color:var(--bahaya)}
+.btn-samping-keluar:hover{background:#FADBD7;color:var(--bahaya);border-color:#F0B8B2}
 
-.adm-isi{padding-top:22px;padding-bottom:64px}
+.adm-isi{flex:1;min-width:0;padding:24px 30px 64px;max-width:1020px}
 .adm-catatan{background:#EAF5EC;border:1px solid #BCDCC2;color:#1E5B2E;border-radius:12px;
   padding:10px 16px;font-size:14px;margin:0 0 10px}
 .adm-ringkasan{color:var(--muted);font-size:14px;margin:0 0 18px;font-family:'JetBrains Mono',monospace}
 
-/* ---------- Tab ---------- */
-.adm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
-.adm-tab{font-family:'Inter',sans-serif;font-size:15px;font-weight:600;padding:9px 20px;border-radius:9999px;
-  border:1px solid var(--krem-garis);background:#FFFDF4;color:var(--teks);cursor:pointer;min-height:42px}
-.adm-tab:hover{background:var(--krem-2)}
-.adm-tab.aktif{background:var(--hijau);color:var(--krem);border-color:var(--hijau)}
+/* ---------- Menu sidebar (tab) ---------- */
+.adm-tabs{display:flex;flex-direction:column;gap:8px}
+.adm-tab{font-family:'Inter',sans-serif;font-size:15px;font-weight:600;padding:11px 18px;border-radius:12px;
+  border:1.5px solid transparent;background:transparent;color:var(--krem);cursor:pointer;min-height:44px;
+  text-align:left;width:100%}
+.adm-tab:hover{background:rgba(250,243,224,.12)}
+.adm-tab.aktif{background:var(--kuning);color:var(--hijau-gelap);border-color:var(--kuning)}
 .adm-lencana{display:inline-block;background:var(--kuning);color:var(--hijau-gelap);font-size:12px;font-weight:700;
   border-radius:9999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
-.adm-tab.aktif .adm-lencana{background:var(--kuning)}
+.adm-tab.aktif .adm-lencana{background:var(--hijau);color:var(--krem)}
+
+/* Layar sempit: sidebar menjadi bilah atas, menu mendatar bisa digeser */
+@media (max-width:860px){
+  .adm-layout{flex-direction:column}
+  .adm-sidebar{width:100%;height:auto;position:static;padding:18px 16px 14px;gap:14px}
+  .adm-tabs{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .adm-tab{width:auto;white-space:nowrap;text-align:center}
+  .adm-sidebar-kaki{flex-direction:row;margin-top:0}
+  .adm-isi{padding:18px 14px 48px}
+}
 
 /* ---------- Panel, form, tabel ---------- */
 .adm-panel{background:#FFFDF4;border:1px solid var(--krem-garis);border-radius:var(--r-kartu);

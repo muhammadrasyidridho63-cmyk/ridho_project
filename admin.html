@@ -46,32 +46,30 @@
   </section>
 </main>
 
-<!-- ================= LAYAR DASHBOARD ================= -->
+<!-- ================= LAYAR DASHBOARD (sidebar) ================= -->
 <div id="layar-dash" hidden>
-  <header class="adm-kepala">
-    <div class="wadah adm-kepala-dalam">
-      <div>
-        <p class="adm-merek adm-merek-kecil">Ridho Project<span class="merek-titik">.</span></p>
-        <h1 class="adm-judul-dash">Dashboard Admin</h1>
-      </div>
-      <div class="adm-kepala-aksi">
-        <a class="btn btn-kedua" href="index.html">Lihat Situs</a>
-        <button type="button" class="btn btn-bahaya-lembut" id="btn-keluar">Keluar</button>
-      </div>
+ <div class="adm-layout">
+  <aside class="adm-sidebar">
+    <div class="adm-sidebar-merek">
+      <p class="adm-merek adm-merek-samping">Ridho Project<span class="merek-titik">.</span></p>
+      <h1 class="adm-judul-samping">Dashboard Admin</h1>
     </div>
-  </header>
-
-  <main class="wadah adm-isi">
-    <p class="adm-catatan">Perubahan langsung tampil di situs (cache publik diperbarui otomatis).</p>
-    <p id="adm-ringkasan" class="adm-ringkasan"></p>
-
-    <nav class="adm-tabs" aria-label="Tab dashboard">
+    <nav class="adm-tabs" aria-label="Menu dashboard">
       <button type="button" class="adm-tab aktif" data-tab="profil">Profil</button>
       <button type="button" class="adm-tab" data-tab="projects">Projects</button>
       <button type="button" class="adm-tab" data-tab="skills">Skills</button>
       <button type="button" class="adm-tab" data-tab="pengalaman">Pengalaman</button>
       <button type="button" class="adm-tab" data-tab="pesan">Pesan Masuk <span id="lencana-pesan" class="adm-lencana" hidden>0</span></button>
     </nav>
+    <div class="adm-sidebar-kaki">
+      <a class="btn btn-samping" href="index.html">Lihat Situs</a>
+      <button type="button" class="btn btn-samping btn-samping-keluar" id="btn-keluar">Keluar</button>
+    </div>
+  </aside>
+
+  <main class="adm-isi">
+    <p class="adm-catatan">Perubahan langsung tampil di situs (cache publik diperbarui otomatis).</p>
+    <p id="adm-ringkasan" class="adm-ringkasan"></p>
 
     <!-- TAB PROFIL -->
     <section id="tab-profil" class="adm-panel">
@@ -159,6 +157,7 @@
       <div id="daftar-pesan"></div>
     </section>
   </main>
+ </div>
 </div>
 
 <div id="toast" class="adm-toast" hidden></div>
