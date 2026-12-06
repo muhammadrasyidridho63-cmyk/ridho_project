@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Admin — Ridho Project</title>
+<meta name="description" content="Dashboard admin Ridho Project: kelola profil, project, skill, pengalaman, dan pesan masuk.">
+<meta name="theme-color" content="#0A3A2A">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A3A2A'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' fill='%23F5B301' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<!-- Font: satu-satunya sumber luar yang diizinkan (Google Fonts). Tanpa CDN JS/CSS lain. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="adm-badan">
+
+<!-- Peringatan mode demo (hanya tampil bila GAS_API_URL masih kosong) -->
+<div id="demo-banner" class="adm-demo" hidden>
+  <strong>Mode demo</strong> — login &amp; simpan hanya <strong>simulasi</strong> di peramban ini.
+  Data <strong>tidak</strong> tersimpan ke server. Isi <code>js/config.js</code> dengan URL backend untuk memakai data asli.
+</div>
+
+<!-- ================= LAYAR LOGIN ================= -->
+<main id="layar-login" class="adm-login-bungkus">
+  <section class="adm-kartu-login">
+    <p class="adm-merek">Ridho Project<span class="merek-titik">.</span></p>
+    <h1 class="adm-judul-login">Dashboard Admin</h1>
+    <p class="adm-sub-login">Masuk untuk mengatur isi situs: profil, project, skill, pengalaman, dan pesan masuk.</p>
+    <form id="form-login" novalidate>
+      <div class="adm-field">
+        <label for="login-user">Username</label>
+        <input id="login-user" type="text" autocomplete="username" placeholder="admin">
+      </div>
+      <div class="adm-field">
+        <label for="login-pass">Kata sandi</label>
+        <input id="login-pass" type="password" autocomplete="current-password" placeholder="••••••••••••">
+      </div>
+      <p id="login-galat" class="adm-galat" hidden></p>
+      <button type="submit" class="btn btn-utama adm-btn-penuh" id="btn-masuk">Masuk</button>
+    </form>
+    <p id="demo-petunjuk" class="adm-petunjuk" hidden>Mode demo: gunakan username <code>admin</code> dan sandi <code>demo</code>.</p>
+    <p class="adm-petunjuk">Sandi awal / hasil reset ada di <strong>Log eksekusi</strong> Apps Script (jalankan <code>setupAppEnvironment</code> atau <code>resetAdminPassword</code> dari editor).</p>
+  </section>
+</main>
+
+<!-- ================= LAYAR DASHBOARD ================= -->
+<div id="layar-dash" hidden>
+  <header class="adm-kepala">
+    <div class="wadah adm-kepala-dalam">
+      <div>
+        <p class="adm-merek adm-merek-kecil">Ridho Project<span class="merek-titik">.</span></p>
+        <h1 class="adm-judul-dash">Dashboard Admin</h1>
+      </div>
+      <div class="adm-kepala-aksi">
+        <a class="btn btn-kedua" href="index.html">Lihat Situs</a>
+        <button type="button" class="btn btn-bahaya-lembut" id="btn-keluar">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wadah adm-isi">
+    <p class="adm-catatan">Perubahan langsung tampil di situs (cache publik diperbarui otomatis).</p>
+    <p id="adm-ringkasan" class="adm-ringkasan"></p>
+
+    <nav class="adm-tabs" aria-label="Tab dashboard">
+      <button type="button" class="adm-tab aktif" data-tab="profil">Profil</button>
+      <button type="button" class="adm-tab" data-tab="projects">Projects</button>
+      <button type="button" class="adm-tab" data-tab="skills">Skills</button>
+      <button type="button" class="adm-tab" data-tab="pengalaman">Pengalaman</button>
+      <button type="button" class="adm-tab" data-tab="pesan">Pesan Masuk <span id="lencana-pesan" class="adm-lencana" hidden>0</span></button>
+    </nav>
+
+    <!-- TAB PROFIL -->
+    <section id="tab-profil" class="adm-panel">
+      <h2 class="adm-judul-panel">Profil</h2>
+      <form id="form-profil" novalidate>
+        <div id="profil-fields" class="adm-grid-form"></div>
+        <p id="galat-profil" class="adm-galat" hidden></p>
+        <button type="submit" class="btn btn-utama">Simpan Profil</button>
+      </form>
+    </section>
+
+    <!-- TAB PROJECTS -->
+    <section id="tab-projects" class="adm-panel" hidden>
+      <div class="adm-panel-kepala">
+        <h2 class="adm-judul-panel">Projects</h2>
+        <button type="button" class="btn btn-kuning" id="btn-project-baru">+ Tambah Project</button>
+      </div>
+      <form id="form-project" class="adm-form-sunting" hidden novalidate>
+        <h3 id="judul-form-project">Tambah Project</h3>
+        <div id="project-fields" class="adm-grid-form"></div>
+        <p id="galat-project" class="adm-galat" hidden></p>
+        <div class="adm-form-aksi">
+          <button type="submit" class="btn btn-utama">Simpan Project</button>
+          <button type="button" class="btn btn-kedua" id="btn-project-batal">Batal</button>
+        </div>
+      </form>
+      <div class="adm-tabel-bungkus">
+        <table class="adm-tabel">
+          <thead><tr><th>ID</th><th>Judul</th><th>Kategori</th><th>Urutan</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="tabel-projects"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB SKILLS -->
+    <section id="tab-skills" class="adm-panel" hidden>
+      <div class="adm-panel-kepala">
+        <h2 class="adm-judul-panel">Skills</h2>
+        <button type="button" class="btn btn-kuning" id="btn-skill-baru">+ Tambah Skill</button>
+      </div>
+      <form id="form-skill" class="adm-form-sunting" hidden novalidate>
+        <h3 id="judul-form-skill">Tambah Skill</h3>
+        <div id="skill-fields" class="adm-grid-form"></div>
+        <p id="galat-skill" class="adm-galat" hidden></p>
+        <div class="adm-form-aksi">
+          <button type="submit" class="btn btn-utama">Simpan Skill</button>
+          <button type="button" class="btn btn-kedua" id="btn-skill-batal">Batal</button>
+        </div>
+      </form>
+      <div class="adm-tabel-bungkus">
+        <table class="adm-tabel">
+          <thead><tr><th>Nama Skill</th><th>Kategori</th><th>Level</th><th>Aksi</th></tr></thead>
+          <tbody id="tabel-skills"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB PENGALAMAN -->
+    <section id="tab-pengalaman" class="adm-panel" hidden>
+      <div class="adm-panel-kepala">
+        <h2 class="adm-judul-panel">Pengalaman</h2>
+        <button type="button" class="btn btn-kuning" id="btn-pengalaman-baru">+ Tambah Pengalaman</button>
+      </div>
+      <form id="form-pengalaman" class="adm-form-sunting" hidden novalidate>
+        <h3 id="judul-form-pengalaman">Tambah Pengalaman</h3>
+        <div id="pengalaman-fields" class="adm-grid-form"></div>
+        <p id="galat-pengalaman" class="adm-galat" hidden></p>
+        <div class="adm-form-aksi">
+          <button type="submit" class="btn btn-utama">Simpan Pengalaman</button>
+          <button type="button" class="btn btn-kedua" id="btn-pengalaman-batal">Batal</button>
+        </div>
+      </form>
+      <div class="adm-tabel-bungkus">
+        <table class="adm-tabel">
+          <thead><tr><th>Posisi</th><th>Instansi</th><th>Periode</th><th>Aksi</th></tr></thead>
+          <tbody id="tabel-pengalaman"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB PESAN -->
+    <section id="tab-pesan" class="adm-panel" hidden>
+      <h2 class="adm-judul-panel">Pesan Masuk</h2>
+      <p class="adm-petunjuk">Pesan dari form kontak situs, terbaru di atas. Kunci pesan: waktu kirim + email pengirim.</p>
+      <div id="daftar-pesan"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="adm-toast" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
