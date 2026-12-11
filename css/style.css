@@ -42,6 +42,8 @@ img{max-width:100%}
 .kepala-dalam{display:flex;align-items:center;gap:24px;height:68px}
 .merek{font-family:'Caveat',cursive;font-weight:700;font-size:32px;color:var(--hijau);text-decoration:none;line-height:1}
 .merek-titik{color:var(--kuning)}
+.merek-kepala{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.merek-logo{display:block;width:40px;height:40px;flex:none}
 .nav-utama{display:flex;gap:6px;margin-left:auto}
 .nav-tautan{color:var(--teks);text-decoration:none;font-size:14px;font-weight:500;padding:7px 14px;border-radius:9999px}
 .nav-tautan:hover{color:var(--hijau);background:rgba(245,179,1,.18)}

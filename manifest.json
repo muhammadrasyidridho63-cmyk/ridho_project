@@ -1,1 +1,31 @@
-{"background_color":"#FAF3E0","description":"Portofolio Ridho — Full-Stack Web Developer.","display":"standalone","icons":[],"lang":"id","name":"Ridho Project — Website Portofolio","scope":".","short_name":"Ridho Project","start_url":".","theme_color":"#0A3A2A"}
+{
+  "background_color": "#FAF3E0",
+  "description": "Portofolio Ridho — Full-Stack Web Developer.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "id",
+  "name": "Ridho Project — Website Portofolio",
+  "scope": ".",
+  "short_name": "Ridho Project",
+  "start_url": ".",
+  "theme_color": "#0A3A2A"
+}
