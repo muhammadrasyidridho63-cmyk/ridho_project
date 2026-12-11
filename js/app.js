@@ -6,8 +6,14 @@
  *   menu = 0 panggilan jaringan. Skeleton hanya tampil bila render > 90 ms.
  * - Konten dirakit di elemen terpisah lalu ditukar sekali; seq guard
  *   mencegah respons lama menimpa halaman yang lebih baru.
- * - Posisi gulir + state filter dipertahankan per halaman (HST).
+ * - Navigasi baru selalu mulai dari atas; filter proyek direset saat
+ *   masuk halaman Projects (v1.4).
  * - Filter Projects 100% client-side. Form kontak: 1 panggilan tulis.
+ * - Smooth scrolling Lenis v1.3 (duration 1.2): hanya halaman publik,
+ *   bukan dashboard admin. anchors:false WAJIB — semua tautan adalah rute
+ *   hash SPA (#/projects dst.), bukan anchor dalam halaman. Pemulihan
+ *   posisi gulir antar halaman memakai scrollTo immediate agar seketika.
+ *   Hormati prefers-reduced-motion; bila CDN Lenis gagal, gulir bawaan.
  * ========================================================================== */
 'use strict';
 
@@ -52,10 +58,24 @@ var HST = {};                 // state per halaman: {gulir, filter, cari}
 HALAMAN_SAH.forEach(function (h) { HST[h] = { gulir: 0, filter: 'Semua', cari: '' }; });
 var halamanAktif = '';
 
+/* ---------- Smooth scrolling (Lenis) ---------- */
+var lenis = null;
+try {
+  var kurangiGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!kurangiGerak && typeof window.Lenis === 'function') {
+    lenis = new window.Lenis({ autoRaf: true, duration: 1.2, anchors: false });
+  }
+} catch (e) { lenis = null; } // CDN gagal / peramban lama: gulir bawaan, situs tetap jalan
+/* Pindah posisi gulir SEKETIKA (ganti halaman / segarkan data).
+   Lewat Lenis agar momentum gulir lama tidak menyeret halaman baru. */
+function gulirKe(y) {
+  if (lenis) lenis.scrollTo(y || 0, { immediate: true, force: true });
+  else window.scrollTo(0, y || 0);
+}
+
 function ikon(nama, ukuran) {
   return '<svg class="ikon" width="' + (ukuran || 20) + '" height="' + (ukuran || 20) + '" aria-hidden="true"><use href="#i-' + nama + '"></use></svg>';
 }
-function labelMono(teks) { return '<p class="label-mono">— ' + esc(teks) + ' —</p>'; }
 /* Inisial tile skill: huruf awal tiap kata (maks 3), mis. "Google Apps Script" -> "GAS". */
 function inisialSkill(nama) {
   var kata = String(nama || '').split(/[\s&]+/).filter(Boolean);
@@ -77,7 +97,7 @@ function renderBeranda(d) {
   });
   var cv = p.File_CV
     ? '<a class="btn btn-garis-terang" href="' + esc(p.File_CV) + '" target="_blank" rel="noopener">' + ikon('download', 18) + ' Unduh CV</a>'
-    : '<button class="btn btn-garis-terang" type="button" disabled title="CV belum tersedia"> ' + ikon('download', 18) + ' Unduh CV</button>';
+    : ''; // CV belum ada di CMS: jangan tampilkan tombol mati
   /* Judul raksasa: kata terakhir jabatan disorot kuning, sisanya hijau tua. */
   var kataJabatan = String(p.Jabatan || 'Full-Stack Web Developer').split(/\s+/).filter(Boolean);
   var judulHero = kataJabatan.length > 1
@@ -100,16 +120,15 @@ function renderBeranda(d) {
       '<span class="tile-nama">' + esc(s.Nama_Skill) + '</span></div>';
   }).join('');
   return '<section class="hero">' +
-    '<span class="daun daun-1" aria-hidden="true"></span><span class="daun daun-2" aria-hidden="true"></span>' +
     '<div class="wadah hero-dalam">' +
       '<div class="hero-teks">' +
-        '<p class="hero-merek-script">Ridho Project</p>' +
+        '<p class="hero-merek-script">' + esc(p.Nama || 'Ridho Project') + '</p>' +
         '<h1 class="hero-judul">' + judulHero + '</h1>' +
         '<p class="hero-script">' + esc(p.Tagline || '') + '</p>' +
         '<p class="hero-paragraf">' + esc(p.Deskripsi || '') + '</p>' +
         '<div class="hero-aksi">' +
-          '<a class="btn btn-utama" href="#/tentang">Tentang Saya</a>' +
-          '<a class="btn btn-kuning" href="#/projects">Lihat Project ' + ikon('arrow-right', 18) + '</a>' + cv +
+          '<a class="btn btn-utama" href="#/projects">Lihat Project ' + ikon('arrow-right', 18) + '</a>' +
+          '<a class="btn btn-garis-terang" href="#/tentang">Tentang Saya</a>' + cv +
         '</div>' +
         (tautanSosial ? '<div class="hero-sosial">' + tautanSosial + '</div>' : '') +
       '</div>' +
@@ -125,7 +144,7 @@ function renderBeranda(d) {
   '<section class="wadah seksi">' +
     '<div class="kepala-projects"><span class="ikon-koper">' + ikon('briefcase', 26) + '</span>' +
     '<h2 class="judul-besar">My Projects</h2><span class="garis-putus" aria-hidden="true"></span>' +
-    '<a class="btn btn-utama" href="#/projects">Lihat Semua ' + ikon('arrow-right', 18) + '</a></div>' +
+    ((d.projects || []).length > 3 ? '<a class="btn btn-utama" href="#/projects">Lihat Semua ' + ikon('arrow-right', 18) + '</a>' : '') + '</div>' +
     '<div class="grid-project">' + (d.projects || []).slice(0, 3).map(kartuProject).join('') + '</div>' +
   '</section>';
 }
@@ -138,38 +157,33 @@ function kartuProject(p) {
   var gambar = urlDriveTampil(p.Gambar);
   var visual = gambar
     ? '<img class="kartu-gambar" src="' + esc(gambar) + '" alt="' + esc(p.Judul) + '" loading="lazy">'
-    : '<div class="kartu-gambar kartu-gambar-kosong">' + ikon('folder', 40) + '</div>';
+    : '<div class="kartu-gambar kartu-gambar-kosong" aria-hidden="true"><span>' + esc(inisialNama(p.Judul)) + '</span></div>';
   var tags = String(p.Teknologi || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean)
     .map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
   var aksi = '';
   if (p.Link_Demo) aksi += '<a class="tautan-utama" href="' + esc(p.Link_Demo) + '" target="_blank" rel="noopener">Live Demo ' + ikon('external', 16) + '</a>';
   if (p.Link_Repo) aksi += '<a class="tautan-hantu" href="' + esc(p.Link_Repo) + '" target="_blank" rel="noopener">' + ikon('github', 16) + ' Repository</a>';
-  /* Tombol panah lingkaran kuning di kanan bawah kartu. */
-  var tautanKartu = p.Link_Demo || p.Link_Repo || '';
-  var panah = tautanKartu
-    ? '<a class="panah" href="' + esc(tautanKartu) + '" target="_blank" rel="noopener" aria-label="Buka ' + esc(p.Judul) + '">' + ikon('arrow-right', 20) + '</a>'
-    : '<span class="panah panah-nonaktif" aria-hidden="true">' + ikon('arrow-right', 20) + '</span>';
+  /* Satu CTA utama per kartu; Repository hanya tautan sekunder bila ada. */
   return '<article class="kartu kartu-project">' +
     '<div class="kartu-visual">' + visual + '<span class="lencana lencana-kategori">' + esc(p.Kategori) + '</span></div>' +
     '<div class="kartu-isi"><h3>' + esc(p.Judul) + '</h3><p class="kartu-desk">' + esc(p.Deskripsi) + '</p>' +
     (tags ? '<div class="tag-baris">' + tags + '</div>' : '') +
     (aksi ? '<div class="kartu-aksi">' + aksi + '</div>' : '') +
-    '</div>' + panah + '</article>';
+    '</div></article>';
 }
 
 function renderTentang(d) {
   var p = d.profil || {};
   var foto = urlDriveTampil(p.Foto);
   var visual = foto
-    ? '<img class="foto-profil" src="' + esc(foto) + '" alt="Foto ' + esc(p.Nama || 'Ridho') + '">'
-    : '<div class="foto-profil foto-kosong">' + ikon('user', 64) + '</div>';
+    ? '<div class="kartu foto-bungkus"><img class="foto-profil" src="' + esc(foto) + '" alt="Foto ' + esc(p.Nama || 'Ridho') + '"></div>'
+    : ''; // tanpa foto asli, jangan sisakan kotak placeholder besar
   var fakta = '';
   if (p.Alamat) fakta += barisFakta('map-pin', 'Domisili', p.Alamat);
   if (p.Email) fakta += barisFakta('mail', 'Email', p.Email);
   if (p.Jabatan) fakta += barisFakta('briefcase', 'Peran', p.Jabatan);
-  return '<section class="wadah seksi">' + labelMono('tentang') +
-    '<h2 class="judul-seksi">Tentang Saya</h2>' +
-    '<div class="tentang-grid"><div class="kartu foto-bungkus">' + visual + '</div>' +
+  return '<section class="wadah seksi">' + '<h2 class="judul-seksi">Tentang Saya</h2>' +
+    '<div class="tentang-grid' + (foto ? '' : ' tanpa-foto') + '">' + visual +
     '<div><p class="teks-isi">' + esc(p.Deskripsi || '') + '</p>' +
     '<p><span class="lencana lencana-tersedia"><span class="titik-status"></span> Tersedia untuk project</span></p>' +
     (fakta ? '<dl class="fakta">' + fakta + '</dl>' : '') +
@@ -181,14 +195,18 @@ function barisFakta(ic, label, nilai) {
 
 function renderProjects(d) {
   var st = HST.projects;
-  var kategori = ['Semua', 'Website', 'Web App', 'Lainnya'];
+  var ada = {};
+  (d.projects || []).forEach(function (p) { if (p.Kategori) ada[String(p.Kategori)] = true; });
+  var kategori = ['Website', 'Web App', 'Lainnya'].filter(function (k) { return ada[k]; });
+  Object.keys(ada).sort().forEach(function (k) { if (kategori.indexOf(k) === -1) kategori.push(k); });
+  if (kategori.length > 1) kategori.unshift('Semua');
+  else kategori = []; // satu kategori: pill filter tidak memberi pilihan
   var pills = kategori.map(function (k) {
     return '<button type="button" class="pill' + (st.filter === k ? ' aktif' : '') + '" data-filter="' + esc(k) + '">' + esc(k) + '</button>';
   }).join('');
   return '<section class="wadah seksi latar-surface">' +
     '<div class="kepala-projects"><span class="ikon-koper">' + ikon('briefcase', 26) + '</span>' +
-    '<h2 class="judul-besar">My Projects</h2><span class="garis-putus" aria-hidden="true"></span>' +
-    '<button type="button" class="btn btn-utama" id="lihat-semua">Lihat Semua ' + ikon('arrow-right', 18) + '</button></div>' +
+    '<h2 class="judul-besar">My Projects</h2><span class="garis-putus" aria-hidden="true"></span></div>' +
     '<div class="bilah-filter"><div class="pill-baris" role="group" aria-label="Filter kategori">' + pills + '</div>' +
     '<label class="kotak-cari">' + ikon('search', 18) + '<input id="cari-project" type="search" placeholder="Cari project atau teknologi…" value="' + esc(st.cari) + '" autocomplete="off"></label></div>' +
     '<div id="grid-project">' + gridProjects(d) + '</div></section>';
@@ -209,14 +227,13 @@ function renderSkills(d) {
   var ikonGrup = { Frontend: 'layout', Backend: 'server', Tools: 'wrench' };
   var isi = Object.keys(grup).map(function (g) {
     var baris = grup[g].map(function (s) {
-      var lvl = Math.max(0, Math.min(100, Number(s.Level) || 0));
-      return '<div class="skill-baris"><div class="skill-kepala"><span>' + esc(s.Nama_Skill) + '</span><span class="skill-persen">' + lvl + '%</span></div>' +
-        '<div class="bilah" role="progressbar" aria-valuenow="' + lvl + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc(s.Nama_Skill) + '"><span class="bilah-isi" style="width:' + lvl + '%"></span></div></div>';
+      // Level persen CMS sengaja tidak ditampilkan: tidak ada dasar ukur/bukti.
+      return '<li class="skill-baris"><span class="skill-inisial" aria-hidden="true">' + esc(inisialSkill(s.Nama_Skill)) + '</span><span>' + esc(s.Nama_Skill) + '</span></li>';
     }).join('');
-    return '<div class="kartu skill-grup"><h3>' + ikon(ikonGrup[g] || 'star', 20) + ' ' + esc(g) + '</h3>' + baris + '</div>';
+    return '<div class="kartu skill-grup"><h3>' + ikon(ikonGrup[g] || 'star', 20) + ' ' + esc(g) + '</h3><ul class="skill-daftar">' + baris + '</ul></div>';
   }).join('');
   if (!isi) isi = '<div class="keadaan-kosong">' + ikon('star', 40) + '<p>Skills sedang diperbarui.</p></div>';
-  return '<section class="wadah seksi">' + labelMono('skills') + '<h2 class="judul-seksi">Keahlian</h2><div class="grid-skill">' + isi + '</div></section>';
+  return '<section class="wadah seksi">' + '<h2 class="judul-seksi">Keahlian</h2><div class="grid-skill">' + isi + '</div></section>';
 }
 
 function renderPengalaman(d) {
@@ -228,7 +245,7 @@ function renderPengalaman(d) {
       '<p class="kartu-desk">' + esc(x.Deskripsi) + '</p></article></li>';
   }).join('');
   if (!item) item = '<div class="keadaan-kosong">' + ikon('briefcase', 40) + '<p>Pengalaman sedang diperbarui.</p></div>';
-  return '<section class="wadah seksi latar-surface">' + labelMono('pengalaman') + '<h2 class="judul-seksi">Pengalaman</h2><ol class="linimasa">' + item + '</ol></section>';
+  return '<section class="wadah seksi latar-surface">' + '<h2 class="judul-seksi">Pengalaman</h2><ol class="linimasa">' + item + '</ol></section>';
 }
 
 function renderKontak(d) {
@@ -239,10 +256,9 @@ function renderKontak(d) {
   if (p.Alamat) info += barisInfo('map-pin', 'Domisili', p.Alamat, '');
   var cv = p.File_CV
     ? '<a class="btn btn-utama" href="' + esc(p.File_CV) + '" target="_blank" rel="noopener">' + ikon('download', 18) + ' Unduh CV</a>'
-    : '<button class="btn btn-utama" type="button" disabled title="CV belum tersedia">' + ikon('download', 18) + ' Unduh CV</button>';
-  return '<section class="wadah seksi">' + labelMono('kontak') +
-    '<h2 class="judul-seksi">Hubungi Saya</h2>' +
-    '<div class="kontak-grid"><div>' + info + '<p>' + cv + '</p></div>' +
+    : '';
+  return '<section class="wadah seksi">' + '<h2 class="judul-seksi">Hubungi Saya</h2>' +
+    '<div class="kontak-grid"><div>' + info + (cv ? '<p>' + cv + '</p>' : '') + '</div>' +
     '<form id="form-kontak" class="kartu form-kartu" novalidate>' +
       kolomForm('nama', 'Nama', '<input id="f-nama" name="nama" type="text" autocomplete="name">') +
       kolomForm('email', 'Email', '<input id="f-email" name="email" type="email" autocomplete="email">') +
@@ -278,9 +294,11 @@ function ruteDariHash() {
   var h = String(location.hash || '').replace(/^#\/?/, '').split(/[?/]/)[0];
   return HALAMAN_SAH.indexOf(h) !== -1 ? h : 'beranda';
 }
-function tampil() {
+function tampil(opsi) {
   var rute = ruteDariHash(), seq = ++SEQ;
-  if (halamanAktif && HST[halamanAktif]) HST[halamanAktif].gulir = window.scrollY || 0;
+  var sebelumnya = halamanAktif;
+  if (sebelumnya && HST[sebelumnya]) HST[sebelumnya].gulir = window.scrollY || 0;
+  if (rute === 'projects' && sebelumnya !== 'projects') { HST.projects.filter = 'Semua'; HST.projects.cari = ''; }
   halamanAktif = rute;
   document.querySelectorAll('.nav-tautan').forEach(function (a) {
     a.classList.toggle('aktif', a.getAttribute('href') === '#/' + rute);
@@ -292,7 +310,7 @@ function tampil() {
     if (seq !== SEQ) return; // halaman sudah berganti: jangan timpa
     wadahBaru.innerHTML = html;
     isi.replaceChildren.apply(isi, Array.prototype.slice.call(wadahBaru.childNodes));
-    window.scrollTo(0, HST[rute].gulir || 0);
+    gulirKe(opsi && opsi.pertahankanGulir ? (HST[rute].gulir || 0) : 0);
     ikatHalaman(rute);
   }
   if (DATA) { pasang(RENDER[rute](DATA)); return; } // dari memori: instan, 0 jaringan
@@ -311,17 +329,13 @@ var Router = window.Router = {
   tampil: tampil,
   segarkanDiam: debounce(function () { // data latar berubah: gambar ulang tanpa menggeser gulir
     if (!halamanAktif) return;
-    Q('portfolio.boot', {}).then(function (d) { DATA = d; var y = window.scrollY; tampil(); window.scrollTo(0, y); });
+    Q('portfolio.boot', {}).then(function (d) { DATA = d; var y = window.scrollY; tampil({ pertahankanGulir: true }); gulirKe(y); });
   }, 120)
 };
 
 /* ================= Ikatan peristiwa per halaman ================= */
 function ikatHalaman(rute) {
   if (rute !== 'projects') return;
-  var lihatSemua = document.getElementById('lihat-semua');
-  if (lihatSemua) lihatSemua.addEventListener('click', function () {
-    HST.projects.filter = 'Semua'; HST.projects.cari = ''; tampil();
-  });
   var grid = document.getElementById('grid-project');
   document.querySelectorAll('[data-filter]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -340,7 +354,7 @@ function ikatHalaman(rute) {
 function ikatReset() {
   var r = document.getElementById('reset-filter');
   if (r) r.addEventListener('click', function () {
-    HST.projects.filter = 'Semua'; HST.projects.cari = ''; tampil();
+    HST.projects.filter = 'Semua'; HST.projects.cari = ''; HST.projects.gulir = window.scrollY || 0; tampil({ pertahankanGulir: true });
   });
 }
 
@@ -411,7 +425,7 @@ document.addEventListener('click', function (e) {
 
 /* ================= Boot ================= */
 Data.pulihkanSesi();
-window.addEventListener('hashchange', tampil);
+window.addEventListener('hashchange', function () { tampil(); });
 tampil();
 API.hangatkan('publik');
 Data.prefetch([['portfolio.boot', {}]]); // idle: siapkan data untuk menu lain

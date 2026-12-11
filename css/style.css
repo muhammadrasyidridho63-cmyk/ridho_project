@@ -10,13 +10,21 @@
   --hijau:#0A3A2A; --hijau-gelap:#062A1E; --kuning:#F5B301; --kuning-2:#FFB800;
   --krem:#FAF3E0; --krem-2:#F8EFD8; --krem-garis:#E7D9AE;
   --bg:#FAF3E0; --surface:#F8EFD8; --border:#E7D9AE; --teks:#10382A;
-  --muted:#5C7267; --muted-2:#33523F; --bahaya:#C0392B;
+  --muted:#44594D; --mustard-teks:#7A5800; --muted-2:#33523F; --bahaya:#C0392B;
   --bayang:0 2px 8px rgba(10,58,42,.08); --bayang-naik:0 10px 28px rgba(10,58,42,.16);
   --r-kartu:16px; --r-kecil:8px;
   --ring:0 0 0 3px rgba(245,179,1,.5);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+[hidden]{display:none!important}
+/* Gulir halus ditangani Lenis (js/app.js). scroll-behavior CSS TIDAK dipakai:
+   semua tautan adalah rute hash SPA, dan pemulihan posisi gulir antar halaman
+   harus seketika, bukan beranimasi. Aturan .lenis di bawah adalah aturan
+   resmi Lenis agar tidak bentrok dengan gulir bawaan. */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
 body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--teks);background:var(--bg);font-size:16px;line-height:1.6}
 h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;margin:0}
 a{color:var(--hijau)}
@@ -26,8 +34,6 @@ img{max-width:100%}
 .seksi{padding-top:72px;padding-bottom:72px}
 .latar-surface{background:#F3EAD0;max-width:none}
 .latar-surface>*{max-width:1200px;margin-left:auto;margin-right:auto}
-.label-mono{font-family:'Caveat',cursive;font-size:28px;font-weight:700;color:var(--hijau);margin:0 0 4px}
-.label-mono.terang{color:var(--kuning)}
 .judul-seksi{font-size:38px;line-height:46px;font-weight:800;margin-bottom:32px}
 .tengah{text-align:center}
 
@@ -70,13 +76,10 @@ img{max-width:100%}
 
 /* ---------- Hero ---------- */
 .hero{position:relative;overflow:hidden;background:var(--krem)}
-.daun{position:absolute;width:190px;height:190px;border-radius:0 62% 0 62%;pointer-events:none;filter:blur(16px);opacity:.4;z-index:0}
-.daun-1{top:-70px;left:-60px;background:radial-gradient(circle at 35% 35%,#7FAe8E,#2E7D5B);transform:rotate(38deg)}
-.daun-2{bottom:-90px;right:-50px;background:radial-gradient(circle at 35% 35%,#7FAE8E,#2E7D5B);transform:rotate(215deg)}
 .hero-dalam{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:64px;padding-bottom:40px}
 .hero-merek-script{font-family:'Caveat',cursive;font-size:34px;font-weight:700;color:var(--hijau);margin:0;text-decoration:underline;text-decoration-color:var(--kuning);text-decoration-thickness:3px;text-underline-offset:5px}
 .hero-judul{font-size:64px;line-height:1.04;letter-spacing:-.03em;font-weight:800;color:var(--hijau);margin-top:10px}
-.hero-judul .sorot{color:var(--kuning)}
+.hero-judul .sorot{color:var(--mustard-teks)} /* mustard murni di krem hanya 1,67:1 */
 .hero-script{font-family:'Caveat',cursive;font-size:27px;font-weight:600;color:var(--muted-2);margin:18px 0 0;line-height:1.35;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' viewBox='0 0 60 6'%3E%3Cpath d='M0 3 Q 7.5 0 15 3 T 30 3 T 45 3 T 60 3' fill='none' stroke='%23F5B301' stroke-width='2.4'/%3E%3C/svg%3E") left bottom repeat-x;background-size:60px 6px;padding-bottom:10px}
 .hero-paragraf{font-size:16.5px;line-height:1.7;color:var(--muted-2);margin:18px 0 0}
@@ -102,7 +105,7 @@ img{max-width:100%}
 .tile-baris{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:12px}
 .tile{background:#fff;border-radius:12px;padding:14px 6px 10px;text-align:center}
 .tile-inisial{display:block;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:19px;color:var(--hijau)}
-.tile-nama{display:block;font-size:11.5px;color:#51655A;margin-top:5px;line-height:1.3}
+.tile-nama{display:block;font-size:12px;color:#44594D;margin-top:5px;line-height:1.3}
 
 /* ---------- Kepala section Projects ---------- */
 .kepala-projects{display:flex;align-items:center;gap:18px;margin-bottom:28px;flex-wrap:wrap}
@@ -117,22 +120,18 @@ img{max-width:100%}
 .kartu-project:hover{transform:translateY(-3px);box-shadow:var(--bayang-naik);border-color:var(--kuning)}
 .kartu-visual{position:relative}
 .kartu-gambar{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--krem-2)}
-.kartu-gambar-kosong{display:flex;align-items:center;justify-content:center;color:#CBBd8A}
+.kartu-gambar-kosong{aspect-ratio:auto;height:104px;display:flex;align-items:center;justify-content:center;background:var(--hijau);color:var(--kuning);font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:40px;letter-spacing:.04em}
 .kartu-visual .lencana-kategori{position:absolute;top:12px;left:12px}
 .kartu-isi{padding:20px 20px 24px}
-.kartu-isi h3{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--hijau-gelap)}
-.kartu-desk{font-size:14px;line-height:20px;color:var(--muted);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.kartu-project .kartu-desk{-webkit-line-clamp:2}
+.kartu-isi h3{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--hijau-gelap);text-wrap:balance}
+.kartu-desk{font-size:14px;line-height:21px;color:var(--muted);margin:8px 0 0;text-wrap:pretty}
 .tag-baris{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .tag{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--krem);border:1px solid var(--krem-garis);color:var(--muted-2);border-radius:6px;padding:2px 8px}
 .kartu-aksi{display:flex;gap:16px;margin-top:16px;align-items:center}
 .tautan-utama{color:var(--hijau);font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
-.tautan-utama:hover{color:var(--kuning-2)}
+.tautan-utama:hover{color:var(--mustard-teks);text-decoration:underline}
 .tautan-hantu{color:var(--muted);font-weight:500;font-size:14px;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
 .tautan-hantu:hover{color:var(--hijau)}
-.panah{position:absolute;right:16px;bottom:16px;width:42px;height:42px;border-radius:50%;background:var(--kuning);color:var(--hijau-gelap);display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background .15s ease,color .15s ease}
-a.panah:hover{background:var(--hijau);color:var(--krem)}
-.panah-nonaktif{opacity:.45}
 
 /* ---------- Filter projects ---------- */
 .bilah-filter{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:24px}
@@ -146,9 +145,9 @@ a.panah:hover{background:var(--hijau);color:var(--krem)}
 
 /* ---------- Tentang ---------- */
 .tentang-grid{display:grid;grid-template-columns:320px 1fr;gap:40px;align-items:start}
+.tentang-grid.tanpa-foto{grid-template-columns:minmax(0,760px)}
 .foto-bungkus{padding:12px}
 .foto-profil{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
-.foto-kosong{display:flex;align-items:center;justify-content:center;background:var(--krem-2);color:#CBBd8A}
 .teks-isi{font-size:16px;line-height:1.7;color:var(--muted-2);margin-top:0}
 .fakta{margin:24px 0 0}
 .fakta-baris{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--krem-garis)}
@@ -159,15 +158,14 @@ a.panah:hover{background:var(--hijau);color:var(--krem)}
 .grid-skill{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .skill-grup{padding:24px}
 .skill-grup h3{font-size:20px;display:flex;align-items:center;gap:8px;color:var(--hijau-gelap);margin-bottom:20px}
-.skill-grup h3 .ikon{color:var(--kuning-2)}
-.skill-baris{margin-bottom:16px}
-.skill-kepala{display:flex;justify-content:space-between;font-size:15px;font-weight:500;margin-bottom:6px}
-.skill-persen{color:var(--muted);font-size:14px}
-.bilah{height:9px;background:#F1E6C4;border-radius:9999px;overflow:hidden}
-.bilah-isi{display:block;height:100%;border-radius:9999px;background:linear-gradient(90deg,var(--kuning),var(--hijau))}
+.skill-grup h3 .ikon{color:var(--mustard-teks)}
+.skill-daftar{list-style:none;margin:0;padding:0}
+.skill-baris{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--krem-garis);font-size:15px;font-weight:500}
+.skill-baris:last-child{border-bottom:none;padding-bottom:0}
+.skill-inisial{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--hijau);background:var(--krem);border:1px solid var(--krem-garis);border-radius:8px;min-width:42px;padding:5px 6px;text-align:center;flex:none}
 
 /* ---------- Pengalaman (linimasa) ---------- */
-.linimasa{list-style:none;margin:0;padding:0 0 0 24px;border-left:2px solid #D8C98F}
+.linimasa{list-style:none;margin:0;max-width:860px;padding:0 0 0 24px;border-left:2px solid #D8C98F}
 .linimasa-item{position:relative;padding-bottom:24px}
 .linimasa-titik{position:absolute;left:-31px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--kuning);border:2px solid var(--hijau);box-shadow:0 0 0 2px var(--krem)}
 .linimasa-kartu{padding:20px 24px}
@@ -203,7 +201,7 @@ a.panah:hover{background:var(--hijau);color:var(--krem)}
 .kaki-bawah{border-top:1px solid rgba(250,243,224,.16)}
 .kaki-bawah-dalam{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px;font-size:13px}
 .kaki-bawah p{margin:0}
-.script-kecil{font-family:'Caveat',cursive;font-size:19px;color:var(--kuning)}
+.script-kecil{font-family:'Caveat',cursive;font-size:21px;font-weight:700;color:var(--kuning)}
 .hati{color:var(--kuning)}
 
 /* ---------- Keadaan: skeleton, kosong, toast ---------- */
