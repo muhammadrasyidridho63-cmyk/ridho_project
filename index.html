@@ -6,6 +6,20 @@
 <title>Ridho Project — Website Portofolio</title>
 <meta name="description" content="Portofolio Ridho — Full-Stack Web Developer. Project, keahlian, pengalaman, dan kontak.">
 <meta name="theme-color" content="#0A3A2A">
+<meta name="app-version" content="frontend-v1.6">
+<link rel="canonical" href="https://acididho.my.id/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ridho Project">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Ridho Project — Website Portofolio">
+<meta property="og:description" content="Portofolio Ridho — Full-Stack Web Developer. Project, keahlian, pengalaman, dan kontak.">
+<meta property="og:url" content="https://acididho.my.id/">
+<meta property="og:image" content="https://acididho.my.id/icon-512.png">
+<meta property="og:image:alt" content="Logo Ridho Project">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Ridho Project — Website Portofolio">
+<meta name="twitter:description" content="Portofolio Ridho — Full-Stack Web Developer. Project, keahlian, pengalaman, dan kontak.">
+<meta name="twitter:image" content="https://acididho.my.id/icon-512.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
@@ -58,7 +72,7 @@
       <a class="nav-tautan" href="#/kontak">Kontak</a>
     </nav>
     <a class="btn btn-kuning btn-nav" href="#/kontak">Hire Me</a>
-    <button id="btn-menu" class="btn-menu" type="button" aria-label="Buka menu">
+    <button id="btn-menu" class="btn-menu" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="menu-ponsel">
       <svg class="ikon" width="24" height="24" aria-hidden="true"><use href="#i-menu"></use></svg>
     </button>
   </div>
@@ -72,7 +86,7 @@
   </nav>
 </header>
 
-<main id="isi" aria-live="polite"></main>
+<main id="isi" aria-live="polite" tabindex="-1"></main>
 
 <footer class="kaki">
   <div class="wadah kaki-grid">

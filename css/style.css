@@ -17,6 +17,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+#isi:focus{outline:none} /* fokus programatis ganti rute, bukan cincin klik */
 /* Gulir halus ditangani Lenis (js/app.js). scroll-behavior CSS TIDAK dipakai:
    semua tautan adalah rute hash SPA, dan pemulihan posisi gulir antar halaman
    harus seketika, bukan beranimasi. Aturan .lenis di bawah adalah aturan
@@ -51,7 +52,8 @@ img{max-width:100%}
 .btn-nav{margin-left:8px}
 .btn-menu{display:none;background:none;border:1px solid var(--krem-garis);border-radius:var(--r-kecil);width:40px;height:40px;cursor:pointer;color:var(--hijau)}
 .menu-ponsel[hidden]{display:none!important}
-@media (min-width:640px){.menu-ponsel{display:none!important}}
+/* v1.6: menu penuh butuh ~900px+ (ukur CSS lokal), jadi menu tombol dipakai sampai 1023px */
+@media (min-width:1024px){.menu-ponsel{display:none!important}}
 .menu-ponsel{display:flex;flex-direction:column;gap:2px;margin:10px 16px 14px;padding:8px;border:1px solid var(--krem-garis);border-radius:16px;background:#FFFDF4;box-shadow:0 12px 32px rgba(10,58,42,.16)}
 .menu-ponsel .nav-tautan{padding:11px 14px;border-radius:12px;font-size:15px}
 .menu-ponsel .nav-tautan.aktif{color:var(--krem);background:var(--hijau)}
@@ -167,7 +169,7 @@ img{max-width:100%}
 .skill-inisial{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--hijau);background:var(--krem);border:1px solid var(--krem-garis);border-radius:8px;min-width:42px;padding:5px 6px;text-align:center;flex:none}
 
 /* ---------- Pengalaman (linimasa) ---------- */
-.linimasa{list-style:none;margin:0;max-width:860px;padding:0 0 0 24px;border-left:2px solid #D8C98F}
+.linimasa{list-style:none;margin:0 auto;max-width:860px;padding:0 0 0 24px;border-left:2px solid #D8C98F}
 .linimasa-item{position:relative;padding-bottom:24px}
 .linimasa-titik{position:absolute;left:-31px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--kuning);border:2px solid var(--hijau);box-shadow:0 0 0 2px var(--krem)}
 .linimasa-kartu{padding:20px 24px}
@@ -182,7 +184,8 @@ img{max-width:100%}
 .info-nilai{display:block;font-size:16px;font-weight:600}
 .info-nilai a{color:var(--teks);text-decoration:none}
 .info-nilai a:hover{color:var(--hijau)}
-.form-kartu{padding:24px}
+.form-kartu{padding:24px;position:relative}
+.jebakan-bot{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 .kolom{margin-bottom:16px}
 .kolom label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
 .kolom input,.kolom textarea{width:100%;border:1px solid var(--krem-garis);border-radius:var(--r-kecil);padding:10px 14px;font:inherit;font-size:15px;background:#fff;color:var(--teks)}
@@ -225,6 +228,8 @@ img{max-width:100%}
 
 /* ---------- Responsif ---------- */
 @media (max-width:1023px){
+  .nav-utama,.btn-nav{display:none}
+  .btn-menu{display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
   .grid-project{grid-template-columns:repeat(2,1fr)}
   .grid-skill{grid-template-columns:1fr 1fr}
   .hero-dalam{grid-template-columns:1fr;gap:32px}
@@ -247,8 +252,6 @@ img{max-width:100%}
   .hero-script{font-size:23px}
   .band{padding:26px 22px;border-radius:20px;margin-bottom:44px}
   .grid-project,.grid-skill{grid-template-columns:1fr}
-  .nav-utama,.btn-nav{display:none}
-  .btn-menu{display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
   .kotak-cari{min-width:0;width:100%}
   .fakta-baris{flex-direction:column;gap:2px}
   .hero-aksi .btn{flex:1;justify-content:center}

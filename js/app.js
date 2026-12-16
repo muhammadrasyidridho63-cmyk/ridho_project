@@ -14,6 +14,10 @@
  *   hash SPA (#/projects dst.), bukan anchor dalam halaman. Pemulihan
  *   posisi gulir antar halaman memakai scrollTo immediate agar seketika.
  *   Hormati prefers-reduced-motion; bila CDN Lenis gagal, gulir bawaan.
+ * - v1.6: judul per rute, aria menu/filter/pencarian, fokus isi saat ganti
+ *   rute, tanpa wadah chip kosong, honeypot + kunci idempotensi kontak
+ *   (field tambahan diabaikan backend lama). Audiens/CTA/bahasa/isi CMS
+ *   tidak diubah.
  * ========================================================================== */
 'use strict';
 
@@ -57,6 +61,15 @@ var HALAMAN_SAH = ['beranda', 'tentang', 'projects', 'skills', 'pengalaman', 'ko
 var HST = {};                 // state per halaman: {gulir, filter, cari}
 HALAMAN_SAH.forEach(function (h) { HST[h] = { gulir: 0, filter: 'Semua', cari: '' }; });
 var halamanAktif = '';
+var VERSI_FRONTEND = window.VERSI_FRONTEND_RIDHO = '1.6'; // penanda rilis non-rahasia
+var JUDUL_RUTE = { beranda: 'Ridho Project — Website Portofolio', tentang: 'Tentang — Ridho Project',
+  projects: 'Projects — Ridho Project', skills: 'Skills — Ridho Project',
+  pengalaman: 'Pengalaman — Ridho Project', kontak: 'Kontak — Ridho Project' };
+function aturMenuPonsel(buka) {
+  var m = document.getElementById('menu-ponsel'), b = document.getElementById('btn-menu');
+  if (m) m.hidden = !buka;
+  if (b) { b.setAttribute('aria-expanded', buka ? 'true' : 'false'); b.setAttribute('aria-label', buka ? 'Tutup menu' : 'Buka menu'); }
+}
 
 /* ---------- Smooth scrolling (Lenis) ---------- */
 var lenis = null;
@@ -202,13 +215,13 @@ function renderProjects(d) {
   if (kategori.length > 1) kategori.unshift('Semua');
   else kategori = []; // satu kategori: pill filter tidak memberi pilihan
   var pills = kategori.map(function (k) {
-    return '<button type="button" class="pill' + (st.filter === k ? ' aktif' : '') + '" data-filter="' + esc(k) + '">' + esc(k) + '</button>';
+    return '<button type="button" class="pill' + (st.filter === k ? ' aktif' : '') + '" data-filter="' + esc(k) + '" aria-pressed="' + (st.filter === k) + '">' + esc(k) + '</button>';
   }).join('');
   return '<section class="wadah seksi latar-surface">' +
     '<div class="kepala-projects"><span class="ikon-koper">' + ikon('briefcase', 26) + '</span>' +
     '<h2 class="judul-besar">My Projects</h2><span class="garis-putus" aria-hidden="true"></span></div>' +
-    '<div class="bilah-filter"><div class="pill-baris" role="group" aria-label="Filter kategori">' + pills + '</div>' +
-    '<label class="kotak-cari">' + ikon('search', 18) + '<input id="cari-project" type="search" placeholder="Cari project atau teknologi…" value="' + esc(st.cari) + '" autocomplete="off"></label></div>' +
+    '<div class="bilah-filter">' + (pills ? '<div class="pill-baris" role="group" aria-label="Filter kategori">' + pills + '</div>' : '') +
+    '<label class="kotak-cari">' + ikon('search', 18) + '<input id="cari-project" type="search" placeholder="Cari project atau teknologi…" aria-label="Cari project atau teknologi" value="' + esc(st.cari) + '" autocomplete="off"></label></div>' +
     '<div id="grid-project">' + gridProjects(d) + '</div></section>';
 }
 function gridProjects(d) {
@@ -260,10 +273,14 @@ function renderKontak(d) {
   return '<section class="wadah seksi">' + '<h2 class="judul-seksi">Hubungi Saya</h2>' +
     '<div class="kontak-grid"><div>' + info + (cv ? '<p>' + cv + '</p>' : '') + '</div>' +
     '<form id="form-kontak" class="kartu form-kartu" novalidate>' +
-      kolomForm('nama', 'Nama', '<input id="f-nama" name="nama" type="text" autocomplete="name">') +
-      kolomForm('email', 'Email', '<input id="f-email" name="email" type="email" autocomplete="email">') +
-      kolomForm('subjek', 'Subjek', '<input id="f-subjek" name="subjek" type="text">') +
-      kolomForm('pesan', 'Isi Pesan', '<textarea id="f-pesan" name="pesan" rows="5"></textarea>') +
+      kolomForm('nama', 'Nama', '<input id="f-nama" name="nama" type="text" autocomplete="name" maxlength="100">') +
+      kolomForm('email', 'Email', '<input id="f-email" name="email" type="email" autocomplete="email" maxlength="254">') +
+      kolomForm('subjek', 'Subjek', '<input id="f-subjek" name="subjek" type="text" maxlength="150">') +
+      kolomForm('pesan', 'Isi Pesan', '<textarea id="f-pesan" name="pesan" rows="5" maxlength="5000"></textarea>') +
+      // Honeypot anti-bot: di luar layar, tidak bisa ditab, dan disembunyikan
+      // dari pembaca layar; manusia tidak pernah perlu mengisinya.
+      '<div class="jebakan-bot" aria-hidden="true"><label for="f-website">Website</label>' +
+      '<input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
       '<button class="btn btn-utama btn-penuh" type="submit" id="btn-kirim">' + ikon('send', 18) + ' Kirim Pesan</button>' +
     '</form></div></section>';
 }
@@ -300,10 +317,13 @@ function tampil(opsi) {
   if (sebelumnya && HST[sebelumnya]) HST[sebelumnya].gulir = window.scrollY || 0;
   if (rute === 'projects' && sebelumnya !== 'projects') { HST.projects.filter = 'Semua'; HST.projects.cari = ''; }
   halamanAktif = rute;
+  document.title = JUDUL_RUTE[rute] || JUDUL_RUTE.beranda;
   document.querySelectorAll('.nav-tautan').forEach(function (a) {
-    a.classList.toggle('aktif', a.getAttribute('href') === '#/' + rute);
+    var aktif = a.getAttribute('href') === '#/' + rute;
+    a.classList.toggle('aktif', aktif);
+    if (aktif) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  var menu = document.getElementById('menu-ponsel'); if (menu) menu.hidden = true;
+  aturMenuPonsel(false);
   var isi = document.getElementById('isi');
   var wadahBaru = document.createElement('div');
   function pasang(html) {
@@ -312,6 +332,9 @@ function tampil(opsi) {
     isi.replaceChildren.apply(isi, Array.prototype.slice.call(wadahBaru.childNodes));
     gulirKe(opsi && opsi.pertahankanGulir ? (HST[rute].gulir || 0) : 0);
     ikatHalaman(rute);
+    // Penanda ganti halaman untuk keyboard/pembaca layar; bukan pada muat
+    // pertama dan bukan saat data disegarkan diam-diam di posisi yang sama.
+    if (sebelumnya && !(opsi && opsi.pertahankanGulir)) { try { isi.focus({ preventScroll: true }); } catch (e) { isi.focus(); } }
   }
   if (DATA) { pasang(RENDER[rute](DATA)); return; } // dari memori: instan, 0 jaringan
   var tampilKerangka = setTimeout(function () { if (seq === SEQ && !DATA) isi.innerHTML = skeleton(); }, 90); // skeleton hanya bila > 90 ms
@@ -340,7 +363,7 @@ function ikatHalaman(rute) {
   document.querySelectorAll('[data-filter]').forEach(function (b) {
     b.addEventListener('click', function () {
       HST.projects.filter = b.getAttribute('data-filter');
-      document.querySelectorAll('[data-filter]').forEach(function (x) { x.classList.toggle('aktif', x === b); });
+      document.querySelectorAll('[data-filter]').forEach(function (x) { x.classList.toggle('aktif', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       grid.innerHTML = gridProjects(DATA); ikatReset();
     });
   });
@@ -369,6 +392,29 @@ function toast(jenis, pesan) {
 }
 
 /* ================= Form kontak (delegasi, 1 panggilan tulis) ================= */
+/* Satu kunci idempotensi per percobaan: retry isi yang sama memakai kunci
+   yang sama, isi berubah membuat kunci baru, sukses mengosongkan state.
+   State hanya di memori halaman. Backend lama mengabaikan field tambahan
+   ini dan honeypot; backend baru memakainya untuk anti-spam/duplikat. */
+var percobaanKontak = null;
+function buatKunciIdempotensi() {
+  var c = window.crypto;
+  if (c && c.randomUUID) return c.randomUUID(); // 36 karakter [A-Za-z0-9-]
+  if (c && c.getRandomValues) {
+    var b = new Uint8Array(16); c.getRandomValues(b);
+    return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+  var s = 'kontak-' + Date.now().toString(36) + '-';
+  while (s.length < 32) s += Math.random().toString(36).slice(2);
+  return s.slice(0, 48);
+}
+function kunciUntukIsi(data) {
+  var sidik = JSON.stringify([data.nama, data.email, data.subjek, data.pesan]);
+  if (!percobaanKontak || percobaanKontak.sidik !== sidik) {
+    percobaanKontak = { sidik: sidik, kunci: buatKunciIdempotensi() };
+  }
+  return percobaanKontak.kunci;
+}
 document.addEventListener('submit', function (e) {
   if (e.target.id !== 'form-kontak') return;
   e.preventDefault();
@@ -386,19 +432,28 @@ document.addEventListener('submit', function (e) {
     else g.hidden = true;
   });
   if (Object.keys(fields).length) return; // isian TIDAK dihapus saat gagal
+  var jebakan = document.getElementById('f-website');
+  data.website = jebakan ? String(jebakan.value || '') : '';
+  data.kunciIdempotensi = kunciUntukIsi(data);
   var btn = document.getElementById('btn-kirim');
   btn.disabled = true; btn.textContent = 'Mengirim…';
   T('kontak.kirim', data).then(function (res) {
     btn.disabled = false; btn.innerHTML = ikon('send', 18) + ' Kirim Pesan';
+    percobaanKontak = null; // percobaan berikutnya wajib kunci baru
     e.target.reset();
-    toast('sukses', res && res.demo ? 'Mode demo: pesan disimulasikan terkirim.' : 'Pesan terkirim. Terima kasih!');
+    toast('sukses', res && res.demo ? 'Mode demo: pesan disimulasikan terkirim.'
+      : res && res.duplikat ? 'Pesan sudah diterima sebelumnya. Terima kasih!'
+      : 'Pesan terkirim. Terima kasih!');
   }, function (er) {
     btn.disabled = false; btn.innerHTML = ikon('send', 18) + ' Kirim Pesan';
     if (er.fields) Object.keys(er.fields).forEach(function (f) {
       var g = document.getElementById('g-' + f);
       if (g) { g.textContent = er.fields[f]; g.hidden = false; }
     });
-    toast('error', er.message || 'Pesan gagal terkirim. Coba lagi.');
+    // api.js meneruskan code/message/fields server sebagai ApiError.
+    toast('error', er.code === 'RATE_LIMITED'
+      ? (er.message || 'Terlalu banyak pesan terkirim. Tunggu sebentar, lalu coba lagi.')
+      : (er.message || 'Pesan gagal terkirim. Coba lagi.'));
   });
 });
 document.addEventListener('click', function (e) {
@@ -419,7 +474,7 @@ var niatTerakhir = 0;
 /* ================= Menu ponsel ================= */
 document.addEventListener('click', function (e) {
   if (e.target.closest && e.target.closest('#btn-menu')) {
-    var m = document.getElementById('menu-ponsel'); m.hidden = !m.hidden;
+    var m = document.getElementById('menu-ponsel'); aturMenuPonsel(!!(m && m.hidden));
   }
 });
 
